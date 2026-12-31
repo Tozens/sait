@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinRage — магазин цифровых товаров</title>
+<meta name="description" content="WinRage — мгновенная выдача игровых ключей, подписок и гифт-карт 24/7. Гарантия, возврат, поддержка.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Manrope', 'sans-serif'],
+          display: ['Unbounded', 'sans-serif'],
+        },
+        colors: {
+          brand: {
+            500: '#f97316',
+            600: '#ea580c',
+            700: '#c2410c',
+            accent: '#ef4444',
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root { color-scheme: dark; }
+  html.dark { color-scheme: dark; }
+  body { font-family: 'Manrope', sans-serif; }
+  .font-display { font-family: 'Unbounded', sans-serif; }
+  .brand-gradient { background: linear-gradient(90deg, #f97316, #ef4444); }
+  .brand-gradient-text {
+    background: linear-gradient(90deg, #f97316, #ef4444);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .glow { box-shadow: 0 0 24px rgba(249,115,22,.35), 0 0 60px rgba(239,68,68,.15); }
+  .fade-up { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+  .fade-up.visible { opacity: 1; transform: none; }
+  .card-hover { transition: transform .25s ease, box-shadow .25s ease; }
+  .card-hover:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(249,115,22,.18); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .toast { animation: toastIn .3s ease; }
+  .drawer { transition: transform .35s cubic-bezier(.4,0,.2,1); }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] .faq-chevron { transform: rotate(180deg); }
+  .faq-chevron { transition: transform .25s ease; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+</style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen antialiased">
+
+<header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-zinc-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <a href="#top" class="flex items-center gap-2 shrink-0">
+      <span class="w-9 h-9 rounded-xl brand-gradient glow flex items-center justify-center text-white">
+        <i class="fa-solid fa-bolt"></i>
+      </span>
+      <span class="font-display font-bold text-lg tracking-tight">Win<span class="brand-gradient-text">Rage</span></span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm font-semibold">
+      <a href="#catalog" class="hover:text-brand-500 transition-colors">Каталог</a>
+      <a href="#reviews" class="hover:text-brand-500 transition-colors">Отзывы</a>
+      <a href="#faq" class="hover:text-brand-500 transition-colors">FAQ</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button id="themeToggle" onclick="toggleTheme()" title="Переключить тему"
+        class="w-10 h-10 rounded-xl border border-zinc-300 dark:border-zinc-700 flex items-center justify-center hover:border-brand-500 transition-colors">
+        <i id="themeIcon" class="fa-solid fa-moon"></i>
+      </button>
+      <button onclick="openCart()" title="Корзина"
+        class="relative w-10 h-10 rounded-xl border border-zinc-300 dark:border-zinc-700 flex items-center justify-center hover:border-brand-500 transition-colors">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span id="cartBadge" class="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full brand-gradient text-white text-[11px] font-bold flex items-center justify-center hidden">0</span>
+      </button>
+      <div id="authArea" class="relative">
+        <button id="loginBtn" onclick="openAuth('login')"
+          class="px-4 h-10 rounded-xl brand-gradient text-white text-sm font-bold hover:opacity-90 transition-opacity">
+          Войти
+        </button>
+        <button id="userBtn" onclick="toggleUserMenu(event)" class="hidden items-center gap-2 h-10 px-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 transition-colors">
+          <span id="userAvatar" class="w-6 h-6 rounded-full brand-gradient text-white text-[11px] font-bold flex items-center justify-center">?</span>
+          <span id="userName" class="text-sm font-semibold hidden sm:inline"></span>
+          <i class="fa-solid fa-chevron-down text-[10px]"></i>
+        </button>
+        <div id="userMenu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-2 text-sm">
+          <button onclick="openOrders()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium">
+            <i class="fa-solid fa-box-open mr-2 text-brand-500"></i>Мои заказы
+          </button>
+          <button id="adminMenuBtn" onclick="openAdminGate()" class="hidden w-full text-left px-3 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium">
+            <i class="fa-solid fa-sliders mr-2 text-brand-500"></i>Админ-панель
+          </button>
+          <button onclick="logout()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium text-brand-accent">
+            <i class="fa-solid fa-right-from-bracket mr-2"></i>Выйти
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 -z-10">
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-gradient-to-r from-orange-500/20 to-red-500/20 blur-3xl"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28 text-center">
+    <div id="heroBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-500/40 text-xs font-bold text-brand-500 mb-6">
+      <i class="fa-solid fa-bolt"></i> <span id="heroBadgeText">Более 12 000 довольных игроков</span>
+    </div>
+    <h1 id="heroTitle" class="font-display font-black text-4xl sm:text-5xl md:text-6xl leading-tight">
+      Твои игры и подписки -<br><span class="brand-gradient-text">в одно мгновение</span>
+    </h1>
+    <p id="heroSubtitle" class="mt-5 text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto">
+      Мгновенная выдача ключей и подписок 24/7
+    </p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <span class="px-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold"><i class="fa-solid fa-bolt text-brand-500 mr-1.5"></i>Мгновенно</span>
+      <span class="px-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold"><i class="fa-solid fa-shield-halved text-brand-500 mr-1.5"></i>Гарантия</span>
+      <span class="px-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm font-semibold"><i class="fa-solid fa-headset text-brand-500 mr-1.5"></i>Поддержка 24/7</span>
+    </div>
+    <div class="mt-9">
+      <a href="#catalog" class="inline-block px-8 py-4 rounded-2xl brand-gradient glow text-white font-bold hover:opacity-90 transition-opacity">
+        Смотреть каталог <i class="fa-solid fa-arrow-down ml-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+  <h2 class="font-display font-bold text-3xl md:text-4xl mb-2">Каталог</h2>
+  <p class="text-zinc-500 dark:text-zinc-400 mb-8">Выбирай, ключ придёт на почту через секунду после оплаты.</p>
+
+  <div class="flex flex-col lg:flex-row gap-4 mb-8">
+    <div class="flex flex-wrap gap-2" id="categoryTabs">
+      <button data-cat="all"  onclick="setCategory('all')"  class="cat-tab px-4 py-2 rounded-xl text-sm font-bold border transition-colors">Все</button>
+      <button data-cat="keys" onclick="setCategory('keys')" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold border transition-colors">Ключи игр</button>
+      <button data-cat="subs" onclick="setCategory('subs')" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold border transition-colors">Подписки</button>
+      <button data-cat="gift" onclick="setCategory('gift')" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold border transition-colors">Гифт-карты</button>
+      <button data-cat="soft" onclick="setCategory('soft')" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold border transition-colors">Софт</button>
+    </div>
+    <div class="flex flex-1 gap-3">
+      <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+        <input id="searchInput" type="text" oninput="renderCatalog()" placeholder="Поиск по каталогу…"
+          class="w-full h-11 pl-11 pr-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500 transition-colors text-sm">
+      </div>
+      <select id="sortSelect" onchange="renderCatalog()"
+        class="h-11 px-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500 text-sm font-semibold">
+        <option value="popular">По популярности</option>
+        <option value="priceAsc">Цена ↑</option>
+        <option value="priceDesc">Цена ↓</option>
+        <option value="rating">По рейтингу</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+  <div id="emptyState" class="hidden text-center py-20">
+    <div class="text-5xl mb-4"><i class="fa-regular fa-face-frown text-brand-500"></i></div>
+    <p class="font-bold text-lg mb-1">Ничего не найдено</p>
+    <p class="text-sm text-zinc-500 mb-6">Попробуй изменить запрос или категорию.</p>
+    <button onclick="resetFilters()" class="px-6 py-3 rounded-xl brand-gradient text-white font-bold hover:opacity-90 transition-opacity">Сбросить фильтры</button>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="w-12 h-12 rounded-xl brand-gradient text-white flex items-center justify-center mb-4 glow"><i class="fa-solid fa-bolt"></i></div>
+      <h3 class="font-bold mb-1">Мгновенная выдача</h3>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">Ключ приходит на почту сразу после оплаты, без ожиданий и очередей.</p>
+    </div>
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="w-12 h-12 rounded-xl brand-gradient text-white flex items-center justify-center mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+      <h3 class="font-bold mb-1">Гарантия и возврат</h3>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">Каждый товар проверен. Если что-то не так, заменим или вернём деньги.</p>
+    </div>
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="w-12 h-12 rounded-xl brand-gradient text-white flex items-center justify-center mb-4"><i class="fa-solid fa-headset"></i></div>
+      <h3 class="font-bold mb-1">Поддержка 24/7</h3>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">Живые люди в чате круглосуточно: поможем с активацией и выбором.</p>
+    </div>
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="w-12 h-12 rounded-xl brand-gradient text-white flex items-center justify-center mb-4"><i class="fa-solid fa-credit-card"></i></div>
+      <h3 class="font-bold mb-1">Удобная оплата</h3>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">Карты, СБП и крипта, плати так, как удобно именно тебе.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reviews" class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+  <h2 class="font-display font-bold text-3xl md:text-4xl mb-2">Отзывы</h2>
+  <p class="text-zinc-500 dark:text-zinc-400 mb-8">Что говорят наши покупатели.</p>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="text-brand-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <p class="text-sm mb-4">«Взял ключ в 3 часа ночи, он уже был в письме, пока открывал почту. Так быстро не ожидал.»</p>
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full brand-gradient text-white text-xs font-bold flex items-center justify-center">ДМ</span>
+        <div><p class="text-sm font-bold">Дмитрий</p><p class="text-xs text-zinc-500">Steam-ключ</p></div>
+      </div>
+    </div>
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="text-brand-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <p class="text-sm mb-4">«Подписка активировалась с первого раза, поддержка ответила в чате за пару минут. Рекомендую.»</p>
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full brand-gradient text-white text-xs font-bold flex items-center justify-center">АК</span>
+        <div><p class="text-sm font-bold">Анна</p><p class="text-xs text-zinc-500">Подписка</p></div>
+      </div>
+    </div>
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="text-brand-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div>
+      <p class="text-sm mb-4">«Оплачивал криптой, всё прошло гладко. Гифт-карта пришла моментально, баланс зачислен.»</p>
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full brand-gradient text-white text-xs font-bold flex items-center justify-center">СВ</span>
+        <div><p class="text-sm font-bold">Сергей</p><p class="text-xs text-zinc-500">Гифт-карта</p></div>
+      </div>
+    </div>
+    <div class="fade-up card-hover p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div class="text-brand-500 mb-3 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <p class="text-sm mb-4">«Промокод реально работает, вышел дешевле, чем у всех знакомых площадок. Теперь только здесь.»</p>
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full brand-gradient text-white text-xs font-bold flex items-center justify-center">ЕЛ</span>
+        <div><p class="text-sm font-bold">Елена</p><p class="text-xs text-zinc-500">Софт</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 py-14">
+  <h2 class="font-display font-bold text-3xl md:text-4xl mb-2 text-center">FAQ</h2>
+  <p class="text-zinc-500 dark:text-zinc-400 mb-8 text-center">Частые вопросы.</p>
+  <div class="space-y-3">
+    <details class="group rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5" open>
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">
+        Как быстро я получу товар после оплаты?
+        <i class="fa-solid fa-chevron-down faq-chevron text-brand-500"></i>
+      </summary>
+      <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Автоматически и мгновенно: ключ или код приходит на указанную почту в течение нескольких секунд после подтверждения оплаты.</p>
+    </details>
+    <details class="group rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">
+        Какие способы оплаты вы принимаете?
+        <i class="fa-solid fa-chevron-down faq-chevron text-brand-500"></i>
+      </summary>
+      <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Банковские карты, СБП и криптовалюту (USDT, TON, BTC). Способ выбирается на шаге оформления заказа.</p>
+    </details>
+    <details class="group rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">
+        Есть ли промокоды и как их применить?
+        <i class="fa-solid fa-chevron-down faq-chevron text-brand-500"></i>
+      </summary>
+      <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Да, в корзине есть поле для промокода, введите код и нажмите «Применить». Скидка пересчитается автоматически.</p>
+    </details>
+    <details class="group rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">
+        Даёте ли гарантию на товары?
+        <i class="fa-solid fa-chevron-down faq-chevron text-brand-500"></i>
+      </summary>
+      <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Да, на весь ассортимент действует гарантия. Если ключ не активировался, напишем в поддержку и выдадим замену.</p>
+    </details>
+    <details class="group rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5">
+      <summary class="flex justify-between items-center cursor-pointer font-bold list-none">
+        Можно ли вернуть деньги?
+        <i class="fa-solid fa-chevron-down faq-chevron text-brand-500"></i>
+      </summary>
+      <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">Да. Если товар не был активирован или не соответствует описанию, мы вернём средства тем же способом, которым вы платили.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="border-t border-zinc-200 dark:border-zinc-800 mt-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <a href="#top" class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg brand-gradient flex items-center justify-center text-white"><i class="fa-solid fa-bolt text-sm"></i></span>
+        <span class="font-display font-bold">Win<span class="brand-gradient-text">Rage</span></span>
+      </a>
+      <nav class="flex flex-wrap justify-center gap-6 text-sm text-zinc-500 dark:text-zinc-400 font-semibold">
+        <a href="#catalog" class="hover:text-brand-500 transition-colors">Каталог</a>
+        <a href="#reviews" class="hover:text-brand-500 transition-colors">Отзывы</a>
+        <a href="#faq" class="hover:text-brand-500 transition-colors">FAQ</a>
+      </nav>
+      <p class="text-xs text-zinc-500">© 2026 WinRage. Все права защищены.</p>
+    </div>
+  </div>
+</footer>
+
+<div id="cartOverlay" onclick="closeCart()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"></div>
+<aside id="cartDrawer" class="drawer fixed top-0 right-0 h-full w-full max-w-md z-50 translate-x-full bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 flex flex-col">
+  <div class="flex items-center justify-between p-5 border-b border-zinc-200 dark:border-zinc-800">
+    <h3 class="font-display font-bold text-lg"><i class="fa-solid fa-cart-shopping text-brand-500 mr-2"></i>Корзина</h3>
+    <button onclick="closeCart()" class="w-9 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+  <div class="border-t border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+    <div>
+      <div class="flex gap-2">
+        <input id="promoInput" type="text" placeholder="Промокод" class="flex-1 h-10 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500 text-sm uppercase">
+        <button onclick="applyPromo()" class="px-4 h-10 rounded-lg border border-brand-500 text-brand-500 font-bold text-sm hover:bg-brand-500 hover:text-white transition-colors">Применить</button>
+      </div>
+      <p id="promoMsg" class="text-xs mt-2 hidden"></p>
+    </div>
+    <div class="text-sm space-y-1.5">
+      <div class="flex justify-between"><span class="text-zinc-500">Подытог</span><span id="cartSubtotal">0 ₽</span></div>
+      <div class="flex justify-between hidden" id="cartDiscountRow"><span class="text-zinc-500">Скидка <span id="cartDiscountLabel"></span></span><span class="text-green-500" id="cartDiscount">−0 ₽</span></div>
+      <div class="flex justify-between font-bold text-base pt-1 border-t border-zinc-200 dark:border-zinc-800"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
+    </div>
+    <button onclick="checkout()" id="checkoutBtn" class="w-full h-12 rounded-xl brand-gradient text-white font-bold hover:opacity-90 transition-opacity">
+      Оформить заказ <i class="fa-solid fa-arrow-right ml-1"></i>
+    </button>
+  </div>
+</aside>
+
+<div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 relative">
+    <button onclick="closeAuth()" class="absolute top-4 right-4 w-9 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex gap-2 mb-6 bg-zinc-100 dark:bg-zinc-950 p-1 rounded-xl">
+      <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 h-10 rounded-lg font-bold text-sm transition-colors">Вход</button>
+      <button id="tabRegister" onclick="switchAuthTab('register')" class="flex-1 h-10 rounded-lg font-bold text-sm transition-colors">Регистрация</button>
+    </div>
+    <p id="authHint" class="hidden mb-4 text-xs text-brand-500 font-semibold bg-brand-500/10 px-3 py-2 rounded-lg"></p>
+
+    <form id="loginForm" onsubmit="return doLogin(event)" class="space-y-4">
+      <div>
+        <label class="text-xs font-bold text-zinc-500">Логин или Email</label>
+        <input id="loginEmail" type="text" class="mt-1 w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500" placeholder="Login или Email@gmail.com">
+        <p class="field-error hidden text-xs text-red-500 mt-1" data-for="loginEmail"></p>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-zinc-500">Пароль</label>
+        <input id="loginPassword" type="password" class="mt-1 w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500" placeholder="••••••••">
+        <p class="field-error hidden text-xs text-red-500 mt-1" data-for="loginPassword"></p>
+      </div>
+      <button type="submit" class="w-full h-12 rounded-xl brand-gradient text-white font-bold hover:opacity-90 transition-opacity">Войти</button>
+    </form>
+
+    <form id="registerForm" onsubmit="return doRegister(event)" class="space-y-4 hidden">
+      <div>
+        <label class="text-xs font-bold text-zinc-500">Логин / Имя</label>
+        <input id="regName" type="text" class="mt-1 w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500" placeholder="Иван">
+        <p class="field-error hidden text-xs text-red-500 mt-1" data-for="regName"></p>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-zinc-500">Email</label>
+        <input id="regEmail" type="email" class="mt-1 w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500" placeholder="you@example.com">
+        <p class="field-error hidden text-xs text-red-500 mt-1" data-for="regEmail"></p>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-zinc-500">Пароль</label>
+        <input id="regPassword" type="password" class="mt-1 w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500" placeholder="Минимум 6 символов">
+        <p class="field-error hidden text-xs text-red-500 mt-1" data-for="regPassword"></p>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-zinc-500">Повторите пароль</label>
+        <input id="regPassword2" type="password" class="mt-1 w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500" placeholder="••••••••">
+        <p class="field-error hidden text-xs text-red-500 mt-1" data-for="regPassword2"></p>
+      </div>
+      <button type="submit" class="w-full h-12 rounded-xl brand-gradient text-white font-bold hover:opacity-90 transition-opacity">Создать аккаунт</button>
+    </form>
+  </div>
+</div>
+
+<div id="checkoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+    <button onclick="closeCheckout()" class="absolute top-4 right-4 w-9 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+    <div id="checkoutStep1">
+      <h3 class="font-display font-bold text-xl mb-1">Оформление заказа</h3>
+      <p class="text-xs text-zinc-500 mb-5">Демо-режим: реальные платежи не проводятся.</p>
+      <label class="text-xs font-bold text-zinc-500">Способ оплаты</label>
+      <div class="mt-2 space-y-2" id="paymentMethods">
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-zinc-300 dark:border-zinc-800 cursor-pointer hover:border-brand-500 transition-colors">
+          <input type="radio" name="pay" value="Банковская карта" checked class="accent-orange-500"><i class="fa-solid fa-credit-card text-brand-500"></i>
+          <span class="text-sm font-semibold">Банковская карта</span>
+          <span class="ml-auto text-[10px] font-bold text-zinc-500">демо-режим</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-zinc-300 dark:border-zinc-800 cursor-pointer hover:border-brand-500 transition-colors">
+          <input type="radio" name="pay" value="СБП" class="accent-orange-500"><i class="fa-solid fa-qrcode text-brand-500"></i>
+          <span class="text-sm font-semibold">СБП</span>
+          <span class="ml-auto text-[10px] font-bold text-zinc-500">демо-режим</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-zinc-300 dark:border-zinc-800 cursor-pointer hover:border-brand-500 transition-colors">
+          <input type="radio" name="pay" value="Криптовалюта (USDT/TON/BTC)" class="accent-orange-500"><i class="fa-brands fa-bitcoin text-brand-500"></i>
+          <span class="text-sm font-semibold">Криптовалюта USDT / TON / BTC</span>
+          <span class="ml-auto text-[10px] font-bold text-zinc-500">демо-режим</span>
+        </label>
+      </div>
+      <label class="block mt-5 text-xs font-bold text-zinc-500">Контакт для доставки (email или Telegram)</label>
+      <input id="checkoutContact" type="text" class="mt-2 w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500" placeholder="you@example.com">
+      <p id="checkoutError" class="hidden text-xs text-red-500 mt-1"></p>
+      <div class="flex justify-between font-bold mt-5 pt-4 border-t border-zinc-200 dark:border-zinc-800">
+        <span>К оплате</span><span id="checkoutTotal" class="brand-gradient-text">0 ₽</span>
+      </div>
+      <button onclick="confirmOrder()" class="mt-4 w-full h-12 rounded-xl brand-gradient text-white font-bold hover:opacity-90 transition-opacity">
+        Подтвердить и «оплатить» <i class="fa-solid fa-lock ml-1 text-xs"></i>
+      </button>
+    </div>
+    <div id="checkoutStep2" class="hidden text-center py-6">
+      <div class="w-16 h-16 mx-auto rounded-full brand-gradient text-white flex items-center justify-center text-2xl mb-4 glow"><i class="fa-solid fa-check"></i></div>
+      <h3 class="font-display font-bold text-xl mb-2">Заказ оформлен!</h3>
+      <p class="text-sm text-zinc-500 mb-1">Номер заказа</p>
+      <p id="orderCode" class="font-display font-bold text-2xl brand-gradient-text mb-4">WR-000000</p>
+      <p class="text-xs text-zinc-500 mb-6">Демо-режим: ключи не выдаются.</p>
+      <button onclick="closeCheckout()" class="w-full h-12 rounded-xl brand-gradient text-white font-bold hover:opacity-90 transition-opacity">Отлично!</button>
+    </div>
+  </div>
+</div>
+
+<div id="ordersModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+  <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto">
+    <button onclick="closeOrders()" class="absolute top-4 right-4 w-9 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+    <h3 class="font-display font-bold text-xl mb-5"><i class="fa-solid fa-box-open text-brand-500 mr-2"></i>Мои заказы</h3>
+    <div id="ordersList" class="space-y-3"></div>
+  </div>
+</div>
+
+<div id="adminModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+  <div class="w-full max-w-5xl rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto">
+    <button onclick="closeAdmin()" class="absolute top-4 right-4 w-9 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex flex-wrap items-center justify-between gap-3 pr-12 mb-5">
+      <div>
+        <h3 class="font-display font-bold text-xl"><i class="fa-solid fa-sliders text-brand-500 mr-2"></i>Админ-панель WinRage</h3>
+        <p class="text-xs text-amber-500 font-semibold mt-0.5">Демо-режим: данные и PIN хранятся в localStorage браузера.</p>
+      </div>
+      <button id="adminLockBtn" onclick="lockAdmin()" class="hidden px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:border-brand-500">
+        <i class="fa-solid fa-lock mr-1"></i>Выйти из админки
+      </button>
+    </div>
+
+    <div id="adminGate" class="max-w-sm mx-auto py-8 space-y-4">
+      <p class="text-sm text-zinc-500">Введите PIN администратора:</p>
+      <input id="adminPinInput" type="password" maxlength="32" placeholder="PIN-код"
+        class="w-full h-11 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 outline-none focus:border-brand-500">
+      <p id="adminPinError" class="hidden text-xs text-red-500"></p>
+      <button onclick="unlockAdmin()" class="w-full h-11 rounded-xl brand-gradient text-white font-bold hover:opacity-90">Войти в админ-панель</button>
+    </div>
+
+    <div id="adminWorkspace" class="hidden space-y-6">
+      <div class="flex flex-wrap gap-2 bg-zinc-100 dark:bg-zinc-950 p-1.5 rounded-2xl">
+        <button data-atab="products" onclick="switchAdminTab('products')" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold">Товары</button>
+        <button data-atab="promos"   onclick="switchAdminTab('promos')"   class="admin-tab px-4 py-2 rounded-xl text-xs font-bold">Промокоды</button>
+        <button data-atab="orders"   onclick="switchAdminTab('orders')"   class="admin-tab px-4 py-2 rounded-xl text-xs font-bold">Заказы</button>
+        <button data-atab="storefront" onclick="switchAdminTab('storefront')" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold">Витрина и конфиг</button>
+      </div>
+
+      <div id="adminTabProducts" class="space-y-5">
+        <div class="p-4 rounded-2xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input id="newProdName" type="text" placeholder="Название товара" class="lg:col-span-2 h-10 px-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm">
+          <select id="newProdCat" class="h-10 px-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm">
+            <option value="keys">Ключи игр</option>
+            <option value="subs">Подписки</option>
+            <option value="gift">Гифт-карты</option>
+            <option value="soft">Софт</option>
+          </select>
+          <input id="newProdPrice" type="number" min="1" placeholder="Цена ₽" class="h-10 px-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm">
+          <input id="newProdOld" type="number" min="0" placeholder="Старая ₽" class="h-10 px-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-sm">
+          <button onclick="adminAddProduct()" class="h-10 rounded-xl brand-gradient text-white text-sm font-bold">Добавить</button>
+          <label class="flex items-center gap-2 text-xs font-semibold"><input id="newProdHit" type="checkbox" class="accent-orange-500">Хит</label>
+          <label class="flex items-center gap-2 text-xs font-semibold"><input id="newProdSale" type="checkbox" class="accent-orange-500">Скидка</label>
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+            <button onclick="adminResetProducts()" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:border-brand-500">Сбросить к дефолту</button>
+          </div>
+        </div>
+        <div id="adminProductsList" class="space-y-2.5"></div>
+      </div>
+
+      <div id="adminTabPromos" class="hidden space-y-4">
+        <div class="flex flex-wrap gap-3">
+          <input id="newPromoCode" type="text" placeholder="КОД (например VIP15)" class="h-10 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-sm uppercase">
+          <input id="newPromoDiscount" type="number" min="1" max="95" placeholder="Скидка %" class="w-32 h-10 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-sm">
+          <button onclick="adminAddPromo()" class="h-10 px-5 rounded-xl brand-gradient text-white text-sm font-bold">Сохранить промокод</button>
+        </div>
+        <div id="adminPromosList" class="space-y-2"></div>
+      </div>
+
+      <div id="adminTabOrders" class="hidden space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportOrdersJSON()" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:border-brand-500">Экспорт JSON</button>
+          <button onclick="exportOrdersCSV()" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:border-brand-500">Экспорт CSV</button>
+        </div>
+        <div id="adminOrdersList" class="space-y-2.5"></div>
+      </div>
+
+      <div id="adminTabStorefront" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs font-bold text-zinc-500">Текст бейджа Hero</label>
+            <input id="cfgBadge" type="text" class="mt-1 w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-500">Новый PIN админа (опционально)</label>
+            <input id="cfgPin" type="password" placeholder="Оставьте пустым, чтобы не менять" class="mt-1 w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-sm">
+          </div>
+          <div class="md:col-span-2">
+            <label class="text-xs font-bold text-zinc-500">Заголовок Hero</label>
+            <input id="cfgTitle" type="text" class="mt-1 w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-sm">
+          </div>
+          <div class="md:col-span-2">
+            <label class="text-xs font-bold text-zinc-500">Подзаголовок Hero</label>
+            <input id="cfgSubtitle" type="text" class="mt-1 w-full h-10 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 text-sm">
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="saveStorefrontConfig()" class="px-5 py-2.5 rounded-xl brand-gradient text-white text-sm font-bold">Применить настройки</button>
+          <button onclick="exportConfigJSON()" class="px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:border-brand-500">Экспорт конфига JSON</button>
+          <label class="px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:border-brand-500 cursor-pointer">
+            Импорт конфига JSON
+            <input type="file" accept="application/json" onchange="importConfigJSON(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="fixed bottom-5 right-5 z-[60] space-y-2 flex flex-col items-end"></div>
+
+<script>
+const DEFAULT_PRODUCTS = [
+  { id: 1,  name: 'Cyber Strike 2077',        cat: 'keys', icon: 'fa-gamepad',       grad: 'from-yellow-500 to-red-600',    price: 1490, old: 1990, rating: 4.8, reviews: 312, hit: true,  sale: true  },
+  { id: 2,  name: 'Shadow Realms: Deluxe',    cat: 'keys', icon: 'fa-dragon',        grad: 'from-indigo-500 to-purple-700', price: 2290, old: null, rating: 4.6, reviews: 187, hit: false, sale: false },
+  { id: 3,  name: 'Racing Legends X',         cat: 'keys', icon: 'fa-car-side',      grad: 'from-cyan-500 to-blue-700',     price: 990,  old: 1390, rating: 4.4, reviews: 96,  hit: false, sale: true  },
+  { id: 4,  name: 'StreamMax Premium 12 мес', cat: 'subs', icon: 'fa-tv',            grad: 'from-red-500 to-rose-700',      price: 2890, old: 3990, rating: 4.9, reviews: 540, hit: true,  sale: true  },
+  { id: 5,  name: 'MusicWave Plus 6 мес',     cat: 'subs', icon: 'fa-music',         grad: 'from-green-500 to-emerald-700', price: 1190, old: null, rating: 4.7, reviews: 233, hit: false, sale: false },
+  { id: 6,  name: 'GameCloud Pro 3 мес',      cat: 'subs', icon: 'fa-cloud',         grad: 'from-sky-500 to-indigo-700',    price: 1690, old: null, rating: 4.5, reviews: 121, hit: false, sale: false },
+  { id: 7,  name: 'GiftCard Shop 1000 ₽',     cat: 'gift', icon: 'fa-gift',          grad: 'from-fuchsia-500 to-pink-700',  price: 1000, old: null, rating: 4.8, reviews: 402, hit: true,  sale: false },
+  { id: 8,  name: 'GiftCard Play 2500 ₽',     cat: 'gift', icon: 'fa-gift',          grad: 'from-orange-500 to-amber-700',  price: 2420, old: 2500, rating: 4.6, reviews: 158, hit: false, sale: true  },
+  { id: 9,  name: 'OfficeSuite 2026 (1 ПК)',  cat: 'soft', icon: 'fa-briefcase',     grad: 'from-blue-500 to-cyan-700',     price: 1990, old: 2890, rating: 4.7, reviews: 210, hit: false, sale: true  },
+  { id: 10, name: 'Antivir Shield Ultra',    cat: 'soft', icon: 'fa-shield-halved', grad: 'from-teal-500 to-green-700',    price: 1290, old: null, rating: 4.5, reviews: 87,  hit: false, sale: false },
+  { id: 11, name: 'DesignPro Studio 1 год',  cat: 'soft', icon: 'fa-pen-nib',       grad: 'from-violet-500 to-purple-800', price: 3490, old: 4290, rating: 4.9, reviews: 174, hit: true,  sale: true  },
+  { id: 12, name: 'Fantasy Kingdom III',     cat: 'keys', icon: 'fa-chess-rook',    grad: 'from-emerald-500 to-teal-800',  price: 1790, old: null, rating: 4.3, reviews: 65,  hit: false, sale: false },
+];
+
+const DEFAULT_PROMOS = [
+  { code: 'WINRAGE', discount: 10 },
+  { code: 'RAGE20',  discount: 20 },
+];
+
+const DEFAULT_STOREFRONT = {
+  badge: 'Более 12 000 довольных игроков',
+  title: 'Твои игры и подписки -<br><span class="brand-gradient-text">в одно мгновение</span>',
+  subtitle: 'Мгновенная выдача ключей и подписок 24/7',
+};
+
+const store = {
+  get(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } },
+  set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} },
+};
+
+function simpleHash(str) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + '-' + (h1 >>> 0).toString(36);
+}
+
+const DEFAULT_USERS = [
+  {
+    login: 'tozen',
+    name: 'Tozen',
+    email: 'tozen@winrage.local',
+    passHash: simpleHash('Terovils23485SK'),
+    created: 0,
+  },
+];
+
+let cart = store.get('wr_cart', []);
+let products = store.get('wr_products', DEFAULT_PRODUCTS);
+let promoCodes = store.get('wr_promos', DEFAULT_PROMOS);
+let storefront = { ...DEFAULT_STOREFRONT, ...store.get('wr_storefront', {}) };
+let promo = store.get('wr_promo', null);
+let currentUser = store.get('wr_user', null);
+let activeCat = 'all';
+let adminUnlocked = false;
+let activeAdminTab = 'products';
+
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function showToast(msg, ok = true) {
+  const t = document.createElement('div');
+  t.className = 'toast px-4 py-3 rounded-xl shadow-xl text-sm font-semibold text-white max-w-xs ' + (ok ? 'bg-zinc-900 dark:bg-zinc-800 border border-brand-500/50' : 'bg-red-600');
+  t.innerHTML = `<i class="fa-solid ${ok ? 'fa-circle-check text-green-400' : 'fa-circle-exclamation'} mr-2"></i>${esc(msg)}`;
+  $('toastContainer').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3200);
+}
+
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  $('themeIcon').className = dark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  store.set('wr_theme', dark ? 'dark' : 'light');
+}
+function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
+
+function setCategory(cat) {
+  activeCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(b => {
+    const active = b.dataset.cat === cat;
+    b.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-bold border transition-colors ' +
+      (active ? 'brand-gradient text-white border-transparent' : 'border-zinc-300 dark:border-zinc-700 hover:border-brand-500');
+  });
+  renderCatalog();
+}
+
+function resetFilters() {
+  $('searchInput').value = '';
+  $('sortSelect').value = 'popular';
+  setCategory('all');
+}
+
+function renderCatalog() {
+  const q = $('searchInput').value.trim().toLowerCase();
+  const sort = $('sortSelect').value;
+  let list = products.filter(p =>
+    (activeCat === 'all' || p.cat === activeCat) &&
+    (!q || p.name.toLowerCase().includes(q))
+  );
+  if (sort === 'priceAsc') list.sort((a, b) => a.price - b.price);
+  else if (sort === 'priceDesc') list.sort((a, b) => b.price - a.price);
+  else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+  else list.sort((a, b) => (Number(b.hit) - Number(a.hit)) || (b.reviews - a.reviews));
+
+  $('emptyState').classList.toggle('hidden', list.length > 0);
+  $('catalogGrid').innerHTML = list.map(p => `
+    <div class="fade-up visible card-hover rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex flex-col">
+      <div class="relative h-36 bg-gradient-to-br ${p.grad} flex items-center justify-center">
+        <i class="fa-solid ${p.icon} text-white/90 text-5xl drop-shadow-lg"></i>
+        ${p.hit ? '<span class="absolute top-3 left-3 px-2 py-1 rounded-lg bg-black/50 backdrop-blur text-[10px] font-bold text-white uppercase">Хит</span>' : ''}
+        ${p.sale && p.old ? `<span class="absolute top-3 right-3 px-2 py-1 rounded-lg brand-gradient text-[10px] font-bold text-white">−${Math.round((1 - p.price / p.old) * 100)}%</span>` : ''}
+      </div>
+      <div class="p-4 flex flex-col flex-1">
+        <h3 class="font-bold text-sm leading-snug mb-1">${esc(p.name)}</h3>
+        <div class="text-xs text-zinc-500 mb-3">
+          <span class="text-brand-500">${Number(p.rating || 5).toFixed(1)}</span>
+          <i class="fa-solid fa-star text-[10px]"></i> · ${p.reviews || 0} отзывов
+        </div>
+        <div class="mt-auto flex items-end justify-between gap-2">
+          <div>
+            ${p.old ? `<span class="text-xs text-zinc-400 line-through mr-1.5">${fmt(p.old)}</span>` : ''}
+            <span class="font-display font-bold text-lg">${fmt(p.price)}</span>
+          </div>
+          <button onclick="addToCart(${p.id})" class="w-10 h-10 shrink-0 rounded-xl brand-gradient text-white hover:opacity-90 transition-opacity" title="В корзину">
+            <i class="fa-solid fa-cart-plus"></i>
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function saveCart() { store.set('wr_cart', cart); updateCartUI(); }
+
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const item = cart.find(i => i.id === id);
+  if (item) item.qty++;
+  else cart.push({ id, qty: 1 });
+  saveCart();
+  showToast(`«${p.name}» добавлен в корзину`);
+}
+
+function changeQty(id, d) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += d;
+  if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+
+function removeFromCart(id) { cart = cart.filter(i => i.id !== id); saveCart(); }
+
+function cartSubtotal() {
+  return cart.reduce((s, i) => {
+    const p = products.find(x => x.id === i.id);
+    return s + (p ? p.price * i.qty : 0);
+  }, 0);
+}
+
+function cartTotals() {
+  const sub = cartSubtotal();
+  const discount = promo ? (sub * promo.discount) / 100 : 0;
+  return { sub, discount, total: Math.max(0, sub - discount) };
+}
+
+function updateCartUI() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = $('cartBadge');
+  badge.textContent = count;
+  badge.classList.toggle('hidden', count === 0);
+  if (!$('cartDrawer').classList.contains('translate-x-full')) renderCartItems();
+}
+
+function renderCartItems() {
+  const box = $('cartItems');
+  if (!cart.length) {
+    box.innerHTML = `<div class="text-center py-16 text-zinc-500">
+      <i class="fa-solid fa-cart-shopping text-4xl mb-3 block text-zinc-400 dark:text-zinc-700"></i>
+      <p class="text-sm font-semibold">Корзина пуста</p>
+      <p class="text-xs mt-1">Добавьте товары из каталога.</p></div>`;
+  } else {
+    box.innerHTML = cart.map(i => {
+      const p = products.find(x => x.id === i.id);
+      if (!p) return '';
+      return `
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+        <span class="w-11 h-11 rounded-lg bg-gradient-to-br ${p.grad} flex items-center justify-center text-white shrink-0"><i class="fa-solid ${p.icon}"></i></span>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-bold truncate">${esc(p.name)}</p>
+          <p class="text-xs text-zinc-500">${fmt(p.price)} × ${i.qty}</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="changeQty(${p.id},-1)" class="w-7 h-7 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 text-xs"><i class="fa-solid fa-minus"></i></button>
+          <span class="w-5 text-center text-sm font-bold">${i.qty}</span>
+          <button onclick="changeQty(${p.id},1)" class="w-7 h-7 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-brand-500 text-xs"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <button onclick="removeFromCart(${p.id})" class="w-7 h-7 rounded-lg text-red-500 hover:bg-red-500/10 text-xs" title="Удалить"><i class="fa-solid fa-trash"></i></button>
+      </div>`;
+    }).join('');
+  }
+  const { sub, discount, total } = cartTotals();
+  $('cartSubtotal').textContent = fmt(sub);
+  $('cartTotal').textContent = fmt(total);
+  $('cartDiscountRow').classList.toggle('hidden', !promo);
+  if (promo) {
+    $('cartDiscountLabel').textContent = `(${promo.code}, −${promo.discount}%)`;
+    $('cartDiscount').textContent = '−' + fmt(discount);
+  }
+  $('checkoutTotal').textContent = fmt(total);
+}
+
+function openCart() {
+  $('cartOverlay').classList.remove('hidden');
+  $('cartDrawer').classList.remove('translate-x-full');
+  renderCartItems();
+}
+function closeCart() {
+  $('cartOverlay').classList.add('hidden');
+  $('cartDrawer').classList.add('translate-x-full');
+}
+
+function applyPromo() {
+  const code = $('promoInput').value.trim().toUpperCase();
+  const msg = $('promoMsg');
+  msg.classList.remove('hidden', 'text-green-500', 'text-red-500');
+  if (!code) { msg.classList.add('text-red-500'); msg.textContent = 'Введите промокод.'; return; }
+  const found = promoCodes.find(c => c.code === code);
+  if (!found) {
+    promo = null; store.set('wr_promo', null);
+    msg.classList.add('text-red-500');
+    msg.textContent = 'Такого промокода нет или он больше не действует.';
+    showToast('Промокод не принят', false);
+  } else {
+    promo = found; store.set('wr_promo', found);
+    msg.classList.add('text-green-500');
+    msg.textContent = `Промокод применён: скидка ${found.discount}%.`;
+    showToast(`Промокод ${found.code}: −${found.discount}%`);
+  }
+  renderCartItems();
+}
+
+function users() {
+  const saved = store.get('wr_users', []);
+  const hasTozen = saved.some(u => (u.login || '').toLowerCase() === 'tozen' || (u.email || '').toLowerCase() === 'tozen@winrage.local');
+  return hasTozen ? saved : [...DEFAULT_USERS, ...saved];
+}
+
+function showFieldError(inputId, text) {
+  const el = document.querySelector(`.field-error[data-for="${inputId}"]`);
+  el.textContent = text;
+  el.classList.toggle('hidden', !text);
+}
+
+function switchAuthTab(tab) {
+  const login = tab === 'login';
+  $('loginForm').classList.toggle('hidden', !login);
+  $('registerForm').classList.toggle('hidden', login);
+  $('tabLogin').className = 'flex-1 h-10 rounded-lg font-bold text-sm transition-colors ' + (login ? 'brand-gradient text-white' : 'text-zinc-500');
+  $('tabRegister').className = 'flex-1 h-10 rounded-lg font-bold text-sm transition-colors ' + (!login ? 'brand-gradient text-white' : 'text-zinc-500');
+}
+
+function openAuth(tab, hint) {
+  $('authModal').classList.remove('hidden');
+  $('authHint').classList.toggle('hidden', !hint);
+  if (hint) $('authHint').textContent = hint;
+  switchAuthTab(tab);
+}
+function closeAuth() { $('authModal').classList.add('hidden'); }
+
+function doLogin(e) {
+  e.preventDefault();
+  const identifier = $('loginEmail').value.trim().toLowerCase();
+  const pass = $('loginPassword').value;
+  showFieldError('loginEmail', ''); showFieldError('loginPassword', '');
+  if (!identifier) return showFieldError('loginEmail', 'Укажите логин или email.'), false;
+  if (!pass) return showFieldError('loginPassword', 'Введите пароль.'), false;
+  const u = users().find(x => (x.email || '').toLowerCase() === identifier || (x.login || '').toLowerCase() === identifier);
+  if (!u || u.passHash !== simpleHash(pass)) {
+    showFieldError('loginPassword', 'Неверный логин/email или пароль.');
+    return false;
+  }
+  currentUser = { name: u.name, email: u.email, login: u.login || u.name.toLowerCase() };
+  store.set('wr_user', currentUser);
+  closeAuth();
+  updateAuthUI();
+  showToast(`С возвращением, ${u.name}!`);
+  return false;
+}
+
+function doRegister(e) {
+  e.preventDefault();
+  const name = $('regName').value.trim();
+  const email = $('regEmail').value.trim().toLowerCase();
+  const p1 = $('regPassword').value, p2 = $('regPassword2').value;
+  ['regName','regEmail','regPassword','regPassword2'].forEach(i => showFieldError(i, ''));
+  if (name.length < 2) return showFieldError('regName', 'Введите логин или имя (мин. 2 символа).'), false;
+  if (!/^\S+@\S+\.\S+$/.test(email)) return showFieldError('regEmail', 'Введите корректный email.'), false;
+  if (p1.length < 6) return showFieldError('regPassword', 'Пароль, минимум 6 символов.'), false;
+  if (p1 !== p2) return showFieldError('regPassword2', 'Пароли не совпадают.'), false;
+  const loginNorm = name.toLowerCase();
+  if (users().some(u => (u.email || '').toLowerCase() === email || (u.login || '').toLowerCase() === loginNorm)) {
+    return showFieldError('regEmail', 'Пользователь с таким логином или email уже зарегистрирован.'), false;
+  }
+  const saved = store.get('wr_users', []);
+  saved.push({ login: loginNorm, name, email, passHash: simpleHash(p1), created: Date.now() });
+  store.set('wr_users', saved);
+  currentUser = { name, email, login: loginNorm };
+  store.set('wr_user', currentUser);
+  closeAuth();
+  updateAuthUI();
+  showToast('Аккаунт создан. Добро пожаловать!');
+  return false;
+}
+
+function logout() {
+  currentUser = null;
+  adminUnlocked = false;
+  store.set('wr_user', null);
+  $('userMenu').classList.add('hidden');
+  closeAdmin();
+  updateAuthUI();
+  showToast('Вы вышли из аккаунта');
+}
+
+function isAdminUser(user = currentUser) {
+  if (!user) return false;
+  const login = String(user.login || '').trim().toLowerCase();
+  const name = String(user.name || '').trim().toLowerCase();
+  const email = String(user.email || '').trim().toLowerCase();
+  return login === 'tozen' || name === 'tozen' || email === 'tozen@winrage.local';
+}
+
+function toggleUserMenu(e) {
+  e.stopPropagation();
+  $('userMenu').classList.toggle('hidden');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#userMenu') && !e.target.closest('#userBtn')) $('userMenu').classList.add('hidden');
+});
+
+function updateAuthUI() {
+  const login = $('loginBtn'), user = $('userBtn'), adminBtn = $('adminMenuBtn');
+  if (currentUser) {
+    login.classList.add('hidden');
+    user.classList.remove('hidden'); user.classList.add('flex');
+    const initials = currentUser.name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    $('userAvatar').textContent = initials || '?';
+    $('userName').textContent = currentUser.name;
+    adminBtn.classList.toggle('hidden', !isAdminUser(currentUser));
+  } else {
+    login.classList.remove('hidden');
+    user.classList.add('hidden'); user.classList.remove('flex');
+    adminBtn.classList.add('hidden');
+  }
+}
+
+function checkout() {
+  if (!cart.length) { showToast('Корзина пуста', false); return; }
+  if (!currentUser) {
+    closeCart();
+    openAuth('login', 'Для оформления заказа войдите или создайте аккаунт.');
+    return;
+  }
+  if (!$('checkoutContact').value.trim()) $('checkoutContact').value = currentUser.email;
+  $('checkoutTotal').textContent = fmt(cartTotals().total);
+  $('checkoutStep1').classList.remove('hidden');
+  $('checkoutStep2').classList.add('hidden');
+  $('checkoutModal').classList.remove('hidden');
+  closeCart();
+}
+function closeCheckout() { $('checkoutModal').classList.add('hidden'); }
+
+function confirmOrder() {
+  const contact = $('checkoutContact').value.trim();
+  const err = $('checkoutError');
+  err.classList.add('hidden');
+  if (!contact) { err.textContent = 'Укажите контакт для доставки.'; err.classList.remove('hidden'); return; }
+  const method = document.querySelector('input[name="pay"]:checked').value;
+  const { sub, discount, total } = cartTotals();
+  const items = cart.map(i => {
+    const p = products.find(x => x.id === i.id);
+    return p ? { name: p.name, qty: i.qty, price: p.price } : null;
+  }).filter(Boolean);
+
+  const order = {
+    code: 'WR-' + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toISOString(),
+    contact,
+    method,
+    subtotal: sub,
+    discountCode: promo?.code ?? null,
+    discountAmount: discount,
+    total,
+    items,
+    status: 'Обработан',
+  };
+
+  const all = store.get('wr_orders', []);
+  all.push({ ...order, userEmail: currentUser.email });
+  store.set('wr_orders', all);
+
+  cart = []; promo = null; store.set('wr_cart', []); store.set('wr_promo', null);
+  $('promoMsg').classList.add('hidden');
+  $('promoInput').value = '';
+  updateCartUI();
+  $('orderCode').textContent = order.code;
+  $('checkoutStep1').classList.add('hidden');
+  $('checkoutStep2').classList.remove('hidden');
+  showToast(`Заказ ${order.code} оформлен!`);
+}
+
+function openOrders() {
+  $('userMenu').classList.add('hidden');
+  if (!currentUser) { openAuth('login'); return; }
+  const list = store.get('wr_orders', []).filter(o => o.userEmail === currentUser.email).reverse();
+  $('ordersList').innerHTML = list.length ? list.map(o => `
+    <div class="p-4 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+      <div class="flex justify-between items-center">
+        <span class="font-display font-bold text-sm">${esc(o.code)}</span>
+        <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-green-500/10 text-green-500">${esc(o.status)}</span>
+      </div>
+      <p class="text-xs text-zinc-500 mt-1">${new Date(o.date).toLocaleString('ru-RU')} · ${fmt(o.total)} · ${esc(o.method)}</p>
+      ${o.discountCode ? `<p class="text-xs text-green-500 mt-0.5">Промокод ${esc(o.discountCode)}: −${fmt(o.discountAmount || 0)}</p>` : ''}
+      <p class="text-xs text-zinc-500 mt-1">${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(', ')}</p>
+    </div>`).join('')
+    : `<p class="text-sm text-zinc-500 text-center py-10">Заказов пока нет.</p>`;
+  $('ordersModal').classList.remove('hidden');
+}
+function closeOrders() { $('ordersModal').classList.add('hidden'); }
+
+const getAdminPin = () => String(store.get('wr_admin_pin', '0921'));
+
+function applyStorefront() {
+  $('heroBadgeText').textContent = storefront.badge || DEFAULT_STOREFRONT.badge;
+  $('heroTitle').innerHTML = storefront.title || DEFAULT_STOREFRONT.title;
+  $('heroSubtitle').textContent = storefront.subtitle || DEFAULT_STOREFRONT.subtitle;
+}
+
+function openAdminGate() {
+  $('userMenu').classList.add('hidden');
+  if (!isAdminUser()) {
+    adminUnlocked = false;
+    showToast('Доступ в админ-панель есть только у аккаунта Tozen', false);
+    return;
+  }
+  $('adminModal').classList.remove('hidden');
+  $('adminPinError').classList.add('hidden');
+  $('adminPinInput').value = '';
+  syncAdminVisibility();
+}
+function closeAdmin() { $('adminModal').classList.add('hidden'); }
+function lockAdmin() { adminUnlocked = false; syncAdminVisibility(); showToast('Админ-панель заблокирована'); }
+
+function unlockAdmin() {
+  if (!isAdminUser()) {
+    adminUnlocked = false;
+    closeAdmin();
+    showToast('Доступ запрещён', false);
+    return;
+  }
+  if ($('adminPinInput').value.trim() !== getAdminPin()) {
+    $('adminPinError').textContent = 'Неверный PIN-код.';
+    $('adminPinError').classList.remove('hidden');
+    return;
+  }
+  adminUnlocked = true;
+  $('adminPinError').classList.add('hidden');
+  syncAdminVisibility();
+  switchAdminTab(activeAdminTab);
+}
+
+function syncAdminVisibility() {
+  $('adminGate').classList.toggle('hidden', adminUnlocked);
+  $('adminWorkspace').classList.toggle('hidden', !adminUnlocked);
+  $('adminLockBtn').classList.toggle('hidden', !adminUnlocked);
+}
+
+function switchAdminTab(tab) {
+  activeAdminTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(b => {
+    const active = b.dataset.atab === tab;
+    b.className = 'admin-tab px-4 py-2 rounded-xl text-xs font-bold transition-colors ' +
+      (active ? 'brand-gradient text-white' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white');
+  });
+  $('adminTabProducts').classList.toggle('hidden', tab !== 'products');
+  $('adminTabPromos').classList.toggle('hidden', tab !== 'promos');
+  $('adminTabOrders').classList.toggle('hidden', tab !== 'orders');
+  $('adminTabStorefront').classList.toggle('hidden', tab !== 'storefront');
+  if (tab === 'products') renderAdminProducts();
+  if (tab === 'promos') renderAdminPromos();
+  if (tab === 'orders') renderAdminOrders();
+  if (tab === 'storefront') fillStorefrontInputs();
+}
+
+function saveProducts() {
+  store.set('wr_products', products);
+  renderCatalog();
+  updateCartUI();
+  renderAdminProducts();
+}
+
+function adminAddProduct() {
+  const name = $('newProdName').value.trim();
+  const cat = $('newProdCat').value;
+  const price = Number($('newProdPrice').value);
+  const oldVal = Number($('newProdOld').value);
+  const hit = $('newProdHit').checked;
+  const sale = $('newProdSale').checked;
+  if (!name || !Number.isFinite(price) || price <= 0) { showToast('Укажите название и цену > 0', false); return; }
+  const nextId = products.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+  products.push({
+    id: nextId,
+    name,
+    cat,
+    icon: cat === 'subs' ? 'fa-tv' : cat === 'gift' ? 'fa-gift' : cat === 'soft' ? 'fa-briefcase' : 'fa-gamepad',
+    grad: 'from-orange-500 to-red-600',
+    price,
+    old: oldVal > price ? oldVal : null,
+    rating: 5.0,
+    reviews: 1,
+    hit,
+    sale: sale && oldVal > price,
+  });
+  $('newProdName').value = ''; $('newProdPrice').value = ''; $('newProdOld').value = '';
+  $('newProdHit').checked = false; $('newProdSale').checked = false;
+  saveProducts();
+  showToast('Товар добавлен');
+}
+
+function adminUpdateProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const catEl = document.querySelector(`[data-ap-cat="${id}"]`);
+  const priceEl = document.querySelector(`[data-ap-price="${id}"]`);
+  const oldEl = document.querySelector(`[data-ap-old="${id}"]`);
+  const hitEl = document.querySelector(`[data-ap-hit="${id}"]`);
+  const saleEl = document.querySelector(`[data-ap-sale="${id}"]`);
+  if (!catEl || !priceEl || !oldEl || !hitEl || !saleEl) return;
+  const price = Number(priceEl.value);
+  const oldRaw = Number(oldEl.value);
+  if (!Number.isFinite(price) || price <= 0) { showToast('Некорректная цена', false); return; }
+  p.cat = catEl.value;
+  p.price = price;
+  p.old = oldRaw > 0 ? oldRaw : null;
+  p.hit = hitEl.checked;
+  p.sale = saleEl.checked && Boolean(p.old);
+  saveProducts();
+  showToast(`«${p.name}» обновлён`);
+}
+
+function adminDeleteProduct(id) { products = products.filter(x => x.id !== id); saveProducts(); showToast('Товар удалён'); }
+function adminResetProducts() { products = DEFAULT_PRODUCTS.map(x => ({ ...x })); saveProducts(); showToast('Каталог сброшен'); }
+
+function renderAdminProducts() {
+  $('adminProductsList').innerHTML = products.map(p => `
+    <div class="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2 text-xs">
+      <span class="font-bold min-w-[170px] flex-1">${esc(p.name)}</span>
+      <select data-ap-cat="${p.id}" class="h-8 px-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+        <option value="keys" ${p.cat==='keys'?'selected':''}>Ключи</option>
+        <option value="subs" ${p.cat==='subs'?'selected':''}>Подписки</option>
+        <option value="gift" ${p.cat==='gift'?'selected':''}>Гифт</option>
+        <option value="soft" ${p.cat==='soft'?'selected':''}>Софт</option>
+      </select>
+      <input data-ap-price="${p.id}" type="number" value="${p.price}" class="w-24 h-8 px-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+      <input data-ap-old="${p.id}" type="number" value="${p.old || ''}" placeholder="Старая" class="w-24 h-8 px-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+      <label class="flex items-center gap-1"><input data-ap-hit="${p.id}" type="checkbox" ${p.hit?'checked':''}>Хит</label>
+      <label class="flex items-center gap-1"><input data-ap-sale="${p.id}" type="checkbox" ${p.sale?'checked':''}>Скидка</label>
+      <button onclick="adminUpdateProduct(${p.id})" class="px-3 h-8 rounded-lg bg-brand-500 text-white font-bold">Сохранить</button>
+      <button onclick="adminDeleteProduct(${p.id})" class="px-2.5 h-8 rounded-lg text-red-500 hover:bg-red-500/10"><i class="fa-solid fa-trash"></i></button>
+    </div>`).join('');
+}
+
+function adminAddPromo() {
+  const code = $('newPromoCode').value.trim().toUpperCase();
+  const discount = Number($('newPromoDiscount').value);
+  if (!code || !Number.isFinite(discount) || discount < 1 || discount > 95) { showToast('Укажите код и скидку 1–95%', false); return; }
+  const idx = promoCodes.findIndex(c => c.code === code);
+  if (idx >= 0) promoCodes[idx].discount = discount;
+  else promoCodes.push({ code, discount });
+  store.set('wr_promos', promoCodes);
+  $('newPromoCode').value = ''; $('newPromoDiscount').value = '';
+  renderAdminPromos();
+  showToast(`Промокод ${code} сохранён`);
+}
+
+function adminDeletePromo(code) {
+  promoCodes = promoCodes.filter(c => c.code !== code);
+  store.set('wr_promos', promoCodes);
+  if (promo?.code === code) { promo = null; store.set('wr_promo', null); updateCartUI(); }
+  renderAdminPromos();
+}
+
+function renderAdminPromos() {
+  $('adminPromosList').innerHTML = promoCodes.length ? promoCodes.map(c => `
+    <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-sm">
+      <span><strong class="font-display">${esc(c.code)}</strong> — скидка ${c.discount}%</span>
+      <button onclick="adminDeletePromo('${esc(c.code)}')" class="px-3 py-1 rounded-lg text-red-500 hover:bg-red-500/10 text-xs font-bold">Удалить</button>
+    </div>`).join('') : '<p class="text-xs text-zinc-500">Промокодов нет.</p>';
+}
+
+function adminSetOrderStatus(code, status) {
+  const all = store.get('wr_orders', []);
+  const order = all.find(o => o.code === code);
+  if (!order) return;
+  order.status = status;
+  store.set('wr_orders', all);
+  renderAdminOrders();
+}
+
+function renderAdminOrders() {
+  const all = store.get('wr_orders', []).slice().reverse();
+  $('adminOrdersList').innerHTML = all.length ? all.map(o => `
+    <div class="p-4 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <p class="font-display font-bold text-sm">${esc(o.code)} <span class="font-sans font-normal text-zinc-500">· ${esc(o.userEmail || '')} · ${esc(o.contact || '')}</span></p>
+        <p class="text-zinc-500 mt-0.5">${fmt(o.total || 0)} · ${esc(o.method || '')} · ${(o.items||[]).map(i=>`${esc(i.name)} ×${i.qty}`).join(', ')}</p>
+      </div>
+      <select onchange="adminSetOrderStatus('${esc(o.code)}', this.value)" class="h-9 px-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 font-bold">
+        ${['Обработан','Выдан','Отменён'].map(st => `<option value="${st}" ${o.status===st?'selected':''}>${st}</option>`).join('')}
+      </select>
+    </div>`).join('') : '<p class="text-xs text-zinc-500">Заказов пока нет.</p>';
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function exportOrdersJSON() { downloadFile('winrage-orders.json', JSON.stringify(store.get('wr_orders', []), null, 2), 'application/json'); }
+function exportOrdersCSV() {
+  const rows = store.get('wr_orders', []);
+  const header = 'code,date,userEmail,contact,method,status,total';
+  const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = rows.map(o => [o.code, o.date, o.userEmail, o.contact, o.method, o.status, o.total].map(csvEsc).join(','));
+  downloadFile('winrage-orders.csv', [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
+}
+
+function fillStorefrontInputs() {
+  $('cfgBadge').value = storefront.badge;
+  $('cfgTitle').value = storefront.title;
+  $('cfgSubtitle').value = storefront.subtitle;
+  $('cfgPin').value = '';
+}
+
+function saveStorefrontConfig() {
+  storefront = {
+    badge: $('cfgBadge').value.trim() || DEFAULT_STOREFRONT.badge,
+    title: $('cfgTitle').value.trim() || DEFAULT_STOREFRONT.title,
+    subtitle: $('cfgSubtitle').value.trim() || DEFAULT_STOREFRONT.subtitle,
+  };
+  store.set('wr_storefront', storefront);
+  const newPin = $('cfgPin').value.trim();
+  if (newPin) { store.set('wr_admin_pin', newPin); $('cfgPin').value = ''; }
+  applyStorefront();
+  showToast('Настройки сохранены');
+}
+
+function exportConfigJSON() {
+  downloadFile('winrage-config.json', JSON.stringify({ storefront, products, promoCodes, orders: store.get('wr_orders', []) }, null, 2), 'application/json');
+}
+
+function importConfigJSON(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || '{}'));
+      if (data.storefront) { storefront = { ...DEFAULT_STOREFRONT, ...data.storefront }; store.set('wr_storefront', storefront); }
+      if (Array.isArray(data.products) && data.products.length) { products = data.products; store.set('wr_products', products); }
+      if (Array.isArray(data.promoCodes)) { promoCodes = data.promoCodes; store.set('wr_promos', promoCodes); }
+      if (Array.isArray(data.orders)) { store.set('wr_orders', data.orders); }
+      applyStorefront(); renderCatalog(); updateCartUI(); switchAdminTab(activeAdminTab);
+      showToast('Конфиг импортирован');
+    } catch { showToast('Ошибка чтения JSON', false); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+applyTheme(store.get('wr_theme', 'dark') === 'dark');
+applyStorefront();
+setCategory('all');
+updateCartUI();
+updateAuthUI();
+</script>
+</body>
+</html>
